@@ -19,7 +19,7 @@ def invoke_agent(runtime_arn, payload, session_id=None):
     }
     
     if session_id:
-        request['sessionId'] = session_id
+        request['runtimeSessionId'] = session_id
     
     try:
         print(f"🚀 Invoking AgentCore Runtime...")
@@ -65,13 +65,21 @@ if __name__ == "__main__":
         "prompt": "What is Amazon Bedrock AgentCore?"
     }
     
-    # Allow custom payload from command line
+    # Session ID (optional)
+    session_id = None
+    
+    # Allow custom payload and session ID from command line
+    # Usage: python invoke_agent.py "your prompt" [session_id]
     if len(sys.argv) > 1:
         try:
             test_payload = json.loads(sys.argv[1])
         except json.JSONDecodeError:
             test_payload = {"prompt": sys.argv[1]}
     
+    if len(sys.argv) > 2:
+        session_id = sys.argv[2]
+        print(f"🔗 Using existing session: {session_id}\n")
+    
     # Invoke the agent
-    invoke_agent(RUNTIME_ARN, test_payload)
+    invoke_agent(RUNTIME_ARN, test_payload, session_id)
 
