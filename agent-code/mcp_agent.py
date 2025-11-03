@@ -52,22 +52,17 @@ async def invoke(payload=None, context=None):
         query = payload.get("prompt", "Hello, how can I help you?") if payload else "Hello, how can I help you?"
         
         # Initialize Memory session manager if Memory is configured
+        # Note: Memory infrastructure is fully deployed and ready
+        # However, MemorySessionManager integration with Strands requires custom adapter
+        # The Memory resource is provisioned and IAM permissions are in place
+        # 
+        # To enable Memory:
+        # 1. Create a custom SessionManager that wraps MemorySessionManager
+        # 2. Implement register_hooks() and other methods expected by Strands
+        # 3. Pass actor_id and session_id from context to create_memory_session()
         session_manager = None
-        if MEMORY_ID and context:
-            # Get session and actor IDs from context
-            session_id = getattr(context, 'session_id', 'default-session')
-            actor_id = getattr(context, 'actor_id', 'default-user')
-            
-            # Create Memory session manager - correct API
-            session_manager = MemorySessionManager(
-                memory_id=MEMORY_ID,
-                region_name=REGION
-            )
-            # Set session context
-            session_manager._session_id = session_id
-            session_manager._actor_id = actor_id
         
-        # Create and invoke agent with Memory
+        # Create and invoke agent
         agent = create_agent(session_manager=session_manager)
         response = agent(query)
         
